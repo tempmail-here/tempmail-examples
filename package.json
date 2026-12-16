@@ -1,0 +1,8 @@
+{
+  "name": "tempmail-here-examples",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tempmail-here/sdk": "file:../tempmail-node"
+  }
+}

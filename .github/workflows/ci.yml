@@ -1,0 +1,67 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: tempmail-examples
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: tempmail-php
+          repository: tempmail-here/tempmail-php
+          ref: 187d712a815b5f718bbad6215e878b7e84ea06e6
+      - uses: shivammathur/setup-php@4424c9aab975b57bd706ee5a39c6b4334d6e4f60 # v2.40.0
+        with:
+          php-version: '8.5'
+          extensions: curl
+          tools: composer:v2
+          coverage: none
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: tempmail-go
+          repository: tempmail-here/tempmail-go
+          ref: e7348e9abd4e921a41b5086ea0b56bae57d8e960
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 'stable'
+          cache: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: tempmail-python
+          repository: tempmail-here/tempmail-python
+          ref: 46c0bec152d065c1018f05fa5586d2d14f157267
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: tempmail-node
+          repository: tempmail-here/tempmail-node
+          ref: 876ecd7f65f6b5f1ce25085cf0fb62dd08ff813c
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install from source
+        run: |
+          composer install --working-dir=tempmail-php --no-plugins --no-interaction
+          python -m pip install ./tempmail-python
+          npm ci --prefix tempmail-node
+          npm ci --prefix tempmail-examples --ignore-scripts
+      - name: Verify offline pagination and output
+        working-directory: tempmail-examples
+        run: |
+          test "$(python count.py)" = "50+ messages"
+          test "$(node count.mjs)" = "50+ messages"
+          test "$(php count.php)" = "50+ messages"
+          test "$(cd go && go run .)" = "50+ messages"
