@@ -17,7 +17,7 @@ jobs:
           path: tempmail-php
           repository: tempmail-here/tempmail-php
           ref: b485353f956bff83b6f22d47f5ba9fc8966f9390
-      - uses: shivammathur/setup-php@4424c9aab975b57bd706ee5a39c6b4334d6e4f60 # v2.40.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
         with:
           php-version: '8.5'
           extensions: curl
