@@ -1,0 +1,9 @@
+[package]
+name = "tempmail-count"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tempmail-here = { path = "../../tempmail-rust" }
+tokio = { version = "1", features = ["rt", "macros"] }

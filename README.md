@@ -1,12 +1,12 @@
 # TempMail.here examples
 
-Count messages in an authorized test inbox without fetching email bodies. These four read-only examples stop after two pages, even when a third page is available. They print only a count. The default run uses synthetic pages, requires no credentials and consumes no quota.
+Count messages in an authorized test inbox without fetching email bodies. These seven read-only examples stop after two pages, even when a third page is available. They print only a count. The default run uses synthetic pages, requires no credentials and consumes no quota.
 
 [Developer Center](https://tempmail.here/docs/) · [API contract](https://github.com/tempmail-here/tempmail-api) · [TempMail.here](https://tempmail.here/)
 
 ## Try a language
 
-Clone this repository and your chosen SDK into sibling directories. The source checkouts work before registry publication. Start **each** setup below inside tempmail-examples. The offline output should be `50+ messages`. The plus sign means a cursor remains.
+Clone this repository and your chosen SDK into sibling directories. The commands use local SDK checkouts. Start **each** setup below inside tempmail-examples. The offline output should be `50+ messages`. The plus sign means a cursor remains.
 
 ### Python 3.11+
 
@@ -41,9 +41,32 @@ git clone https://github.com/tempmail-here/tempmail-go.git ../tempmail-go
 (cd go && go run .)
 ```
 
+### Java 17+ and Maven 3.9+
+
+```sh
+git clone https://github.com/tempmail-here/tempmail-java.git ../tempmail-java
+mvn -B -f ../tempmail-java/pom.xml install
+mvn -B -f java/pom.xml package
+java -jar java/target/count.jar
+```
+
+### .NET 8 SDK
+
+```sh
+git clone https://github.com/tempmail-here/tempmail-dotnet.git ../tempmail-dotnet
+dotnet run --project dotnet
+```
+
+### Rust with stable Cargo and edition 2024
+
+```sh
+git clone https://github.com/tempmail-here/tempmail-rust.git ../tempmail-rust
+cargo run --quiet --locked --manifest-path rust/Cargo.toml
+```
+
 ## Use a real inbox
 
-Only for an inbox you control, set TEMPMAIL_KEY to a [Premium read-only key](https://tempmail.here/account/api-keys/) in your server's secret manager. Set TEMPMAIL_INBOX_ID to the decimal inbox ID. Append `--live` to the run command, inside the parentheses for Go. This connects to the public API. Each successful page costs one monthly call, even if empty. One execution spends at most two. Requests also count toward the shared 10-per-minute limit.
+Only for an inbox you control, set TEMPMAIL_KEY to a [Premium read-only key](https://tempmail.here/account/api-keys/) in your server's secret manager. Set TEMPMAIL_INBOX_ID to the decimal inbox ID. Append `-- --live` for Cargo or dotnet. For the other languages append `--live` to the run command, inside the parentheses for Go. This connects to the public API. Each successful page costs one monthly call, even if empty. One execution spends at most two. Requests also count toward the shared 10-per-minute limit.
 
 The first page has no cursor. Every additional page uses the preceding next value as before. Results follow receipt order. Concurrent deliveries and deletions may change totals. On 429 stop and respect Retry-After or check the account reset. Never log credentials, subjects, original messages or verification codes.
 

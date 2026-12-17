@@ -52,8 +52,30 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: tempmail-java
+          repository: tempmail-here/tempmail-java
+          ref: 97ec9802a3b76c9b54cd9940459a87f1acc82827
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: tempmail-dotnet
+          repository: tempmail-here/tempmail-dotnet
+          ref: 83b119e22a5323d1a1c8b14fabd23e997e89bb27
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: tempmail-rust
+          repository: tempmail-here/tempmail-rust
+          ref: e4b330d386952cd577fd7023dea4175addbfb2da
       - name: Install from source
         run: |
+          mvn -B -f tempmail-java/pom.xml install
+          mvn -B -f tempmail-examples/java/pom.xml package
+          dotnet build tempmail-examples/dotnet
+          cargo test --locked --manifest-path tempmail-examples/rust/Cargo.toml
           composer install --working-dir=tempmail-php --no-plugins --no-interaction
           python -m pip install ./tempmail-python
           npm ci --prefix tempmail-node
@@ -65,3 +87,6 @@ jobs:
           test "$(node count.mjs)" = "50+ messages"
           test "$(php count.php)" = "50+ messages"
           test "$(cd go && go run .)" = "50+ messages"
+          test "$(java -jar java/target/count.jar)" = "50+ messages"
+          test "$(dotnet run --no-build --project dotnet)" = "50+ messages"
+          test "$(cargo run --quiet --locked --manifest-path rust/Cargo.toml)" = "50+ messages"

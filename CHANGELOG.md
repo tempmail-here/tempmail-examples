@@ -2,4 +2,4 @@
 
 ## Unreleased
 
-Initial read-only examples for four SDKs with a two-page budget.
+Added Java, .NET and Rust alongside Python, Node.js, PHP and Go. All examples stop after two pages.
